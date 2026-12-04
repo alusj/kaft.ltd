@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#071A2B"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.05">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200M90 0V630M180 0V630M270 0V630M360 0V630M450 0V630M540 0V630M630 0V630M720 0V630M810 0V630M900 0V630M990 0V630M1080 0V630"/>
+  </g>
+  <g transform="translate(96 120) scale(3)">
+    <rect x="6" y="6" width="7" height="28" fill="#FFFFFF"/>
+    <path d="M16 20 28.5 6H35L22.5 20z" fill="#2684FF"/>
+    <path d="M16 20h6.5L35 34h-6.5z" fill="#C8A45D"/>
+  </g>
+  <text x="96" y="340" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="600" letter-spacing="6">KAFT LIMITED</text>
+  <text x="96" y="410" fill="#FFFFFF" fill-opacity="0.7" font-family="Inter, Arial, sans-serif" font-size="34">Building Technology. Empowering People. Developing the Future.</text>
+  <rect x="96" y="470" width="120" height="4" fill="#C8A45D"/>
+</svg>

@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config for the KAFT website.
+# Link to the hosted project with: supabase link --project-ref <your-project-ref>
+project_id = "kaft-website"
+
+[functions.notify-inquiry]
+# Called by a Database Webhook with a shared secret header, not by signed-in users.
+verify_jwt = false
