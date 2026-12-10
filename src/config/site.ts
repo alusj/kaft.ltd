@@ -1,8 +1,9 @@
 /**
  * Central company configuration.
- * Values come from VITE_* environment variables so they can be changed
- * without touching components. Missing values render as neutral placeholders —
- * never fill these with unconfirmed details.
+ * Contact details can be overridden with VITE_* environment variables. The defaults
+ * below are confirmed from KAFT's official documents (National Investment Board
+ * certificates of incorporation and registration, 30 Nov 2026, and the NRA tax
+ * clearance certificate). Never add unconfirmed details.
  */
 const env = import.meta.env;
 const clean = (value: string | undefined) => (value && value.trim() ? value.trim() : null);
@@ -20,17 +21,23 @@ export const site = {
     "To build an organization that uses technology, education, innovation, infrastructure, and entrepreneurship to create opportunities and contribute to economic and technological development.",
   mission:
     "To provide technology-driven solutions, develop practical skills, support businesses, build digital infrastructure, and participate in sustainable development.",
-  /** Official company details. Shown as "To be announced" until set. */
+  /** Official company details, from the National Investment Board certificates. */
   company: {
     legalName: "KAFT Limited",
-    registrationNumber: clean(env.VITE_COMPANY_REGISTRATION_NUMBER),
-    registeredOffice: clean(env.VITE_OFFICE_ADDRESS),
+    companyType: "Private limited company",
+    registrationNumber: clean(env.VITE_COMPANY_REGISTRATION_NUMBER) ?? "SL-2026-127026",
+    registry: "National Investment Board, Sierra Leone",
+    /** ISO date of incorporation */
+    incorporated: "2026-11-30",
+    registeredOffice: clean(env.VITE_OFFICE_ADDRESS) ?? "26A Grassfield, Lumley, Freetown, Sierra Leone",
+    verifyUrl: "https://obrsnib.org/verify",
+    founder: "Alusine Sulaiman Kamara",
   },
   contact: {
-    email: clean(env.VITE_CONTACT_EMAIL),
-    phone: clean(env.VITE_CONTACT_PHONE),
-    whatsapp: clean(env.VITE_WHATSAPP_NUMBER)?.replace(/\D/g, "") || null,
-    address: clean(env.VITE_OFFICE_ADDRESS),
+    email: clean(env.VITE_CONTACT_EMAIL) ?? "kaft.slltd@gmail.com",
+    phone: clean(env.VITE_CONTACT_PHONE) ?? "+232 79 722036",
+    whatsapp: (clean(env.VITE_WHATSAPP_NUMBER) ?? "23279722036").replace(/\D/g, "") || null,
+    address: clean(env.VITE_OFFICE_ADDRESS) ?? "26A Grassfield, Lumley, Freetown, Sierra Leone",
   },
   social: [
     { id: "linkedin", label: "LinkedIn", url: clean(env.VITE_SOCIAL_LINKEDIN) },
@@ -42,3 +49,7 @@ export const site = {
 } as const;
 
 export const PLACEHOLDER_TEXT = "To be announced";
+
+/** "30 November 2026" */
+export const formatLongDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

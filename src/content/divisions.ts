@@ -35,17 +35,37 @@ export const divisions: Division[] = [
           "Computer networking and network infrastructure",
           "Network installation and configuration",
           "Internet connectivity solutions and network management",
+          "Starlink satellite internet installation",
+          "Structured voice and data cabling, including fiber optic networks",
         ],
       },
       {
         title: "Security, data & cloud",
         text: "Protecting systems and information, and moving workloads onto reliable cloud platforms.",
-        services: ["Cybersecurity and IT infrastructure support", "Database management and cloud solutions"],
+        services: [
+          "Cybersecurity and IT infrastructure support",
+          "Database design, management and cloud solutions",
+          "Website hosting",
+        ],
+      },
+      {
+        title: "Communication & access systems",
+        text: "Installing and maintaining the systems that connect calls and control who gets in.",
+        services: [
+          "PBX and business telephone systems",
+          "Intercom system installation",
+          "Biometric and access control systems, installation and maintenance",
+        ],
       },
       {
         title: "Consulting & integration",
         text: "Independent technology advice and the hands-on work to make different systems work together.",
-        services: ["IT consulting and technology support", "Technology integration for businesses and institutions"],
+        services: [
+          "IT consulting and technology support",
+          "Technology integration for businesses and institutions",
+          "AI, machine learning and workflow automation",
+          "IT and information systems audits",
+        ],
       },
     ],
     process: [
@@ -101,7 +121,10 @@ export const divisions: Division[] = [
       {
         title: "Professional growth",
         text: "Workplace and business skills that turn technical ability into opportunity.",
-        services: ["Professional and entrepreneurship training"],
+        services: [
+          "Professional and entrepreneurship training",
+          "Seminars and workshops in IT, accounting, auditing and management",
+        ],
       },
     ],
     process: [
@@ -198,6 +221,7 @@ export const divisions: Division[] = [
           "Digital transformation for SMEs",
           "Business technology solutions",
           "Digital marketing and business strategy",
+          "IT-based accounting and inventory management solutions",
         ],
       },
       {
@@ -209,6 +233,15 @@ export const divisions: Division[] = [
         title: "Partner & invest",
         text: "Connecting businesses with partners and opportunities for growth.",
         services: ["Partnerships and investment opportunities"],
+      },
+      {
+        title: "Audit & compliance",
+        text: "Independent reviews and advice that keep organizations accountable and on the right side of regulation.",
+        services: [
+          "Financial, personnel and process audits",
+          "Financial management and tax planning",
+          "Due diligence and regulatory compliance advice",
+        ],
       },
     ],
     process: [

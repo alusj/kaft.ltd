@@ -39,9 +39,12 @@ supabase/migrations/  schema + Row Level Security for inquiries, newsletter,
 
 ## Editing company information
 
-All contact details, WhatsApp number and social links come from `VITE_*` variables
-(see `.env.example`). Blank values render as "To be announced" or are hidden.
-Do not add unconfirmed details.
+Confirmed company and contact details (company number, registered office, email, phone,
+WhatsApp, founder) live in `src/config/site.ts`, taken from the NIB certificates and NRA tax
+clearance; matching structured data is in `index.html`, so update both if anything changes.
+`VITE_*` variables (see `.env.example`) override the contact defaults; social links are
+env-only and hidden when blank. Do not add unconfirmed details, and do not publish the
+certificate PDFs themselves: the site points to obrsnib.org/verify and offers documents on request.
 
 - **Projects**: add verified entries to `src/content/projects.ts`; placeholders disappear automatically.
 - **Divisions**: audiences, grouped services, process steps and the header call to action live in
@@ -53,7 +56,6 @@ Do not add unconfirmed details.
   body is a list of paragraphs, and a paragraph starting with `## ` becomes a subheading.
 - **Jobs**: add open roles to `src/content/jobs.ts`; remove them when they close.
   Without roles, Careers shows an empty state and the expression-of-interest form.
-- **Company details** on the About page: set `VITE_COMPANY_REGISTRATION_NUMBER` and `VITE_OFFICE_ADDRESS`.
 - **Property listings**: add real listings to `src/content/properties.ts` with images in `public/images/properties/`.
   Filters, cards and the "Inquire" flow (prefills the form with the property) activate automatically.
 - **Photography**: pass images to `<HeroComposition images={{ built, network, global }} />`

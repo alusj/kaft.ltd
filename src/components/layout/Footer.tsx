@@ -56,12 +56,18 @@ export function Footer() {
           <FooterColumn title="Contact" className="lg:col-span-3">
             <li>{site.contact.email ? <a className="hover:text-white" href={`mailto:${site.contact.email}`}>{site.contact.email}</a> : <span className="text-white/40">Email: to be announced</span>}</li>
             <li>{site.contact.phone ? <a className="hover:text-white" href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a> : <span className="text-white/40">Phone: to be announced</span>}</li>
-            <li className="text-white/40">{site.contact.address ?? "Office address: to be announced"}</li>
+            <li>{site.contact.address ?? <span className="text-white/40">Office address: to be announced</span>}</li>
           </FooterColumn>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-[0.82rem] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <div className="space-y-1">
+            <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+            <p className="text-white/40">
+              {site.company.legalName} · Company No. {site.company.registrationNumber} · Registered in Sierra Leone ·{" "}
+              {site.company.registeredOffice}
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legalNav.map((l) => (
               <li key={l.to}>

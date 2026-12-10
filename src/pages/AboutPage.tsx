@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
-import { ArrowUpRight, Compass, HeartHandshake, Lightbulb, Scale, Sprout, Users } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Compass, HeartHandshake, Lightbulb, Scale, Sprout, Users } from "lucide-react";
 import { Seo } from "@/components/seo/Seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { DivisionIcon } from "@/components/brand/DivisionIcon";
-import { PlaceholderBadge, SectionHeading } from "@/components/ui/Section";
-import { PLACEHOLDER_TEXT, site } from "@/config/site";
+import { SectionHeading } from "@/components/ui/Section";
+import { PLACEHOLDER_TEXT, formatLongDate, site } from "@/config/site";
 import { divisions, divisionPath } from "@/content/divisions";
 
 const values = [
@@ -200,7 +200,10 @@ export default function AboutPage() {
             <dl className="mt-6 divide-y divide-line text-[0.95rem]">
               {[
                 ["Legal name", company.legalName],
-                ["Registration number", company.registrationNumber],
+                ["Company type", company.companyType],
+                ["Company number", company.registrationNumber],
+                ["Incorporated", `${formatLongDate(company.incorporated)}, Sierra Leone`],
+                ["Registered with", company.registry],
                 ["Registered office", company.registeredOffice],
               ].map(([label, value]) => (
                 <div key={label} className="grid grid-cols-5 gap-4 py-3.5">
@@ -209,20 +212,33 @@ export default function AboutPage() {
                 </div>
               ))}
             </dl>
+            <a
+              href={company.verifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-[0.92rem] font-semibold text-royal hover:underline"
+            >
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+              Verify our registration with the National Investment Board
+            </a>
           </div>
-          <div className="rounded-[6px] border border-dashed border-ink/20 bg-white/60 p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold">Leadership</h2>
-              <PlaceholderBadge>To be published</PlaceholderBadge>
+          <div className="rounded-[6px] border border-line bg-white p-8">
+            <h2 className="text-xl font-semibold">Leadership</h2>
+            <div className="mt-6 flex items-center gap-5">
+              <span
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[4px] bg-navy-900 font-display text-xl font-semibold text-white"
+                aria-hidden="true"
+              >
+                {company.founder.split(" ").filter((_, i, a) => i === 0 || i === a.length - 1).map((n) => n[0]).join("")}
+              </span>
+              <div>
+                <p className="text-lg font-semibold text-ink">{company.founder}</p>
+                <p className="text-[0.95rem] text-muted">Founder</p>
+              </div>
             </div>
-            <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-              Profiles of KAFT's leadership and division heads will be published here.
+            <p className="mt-6 text-[0.95rem] leading-relaxed text-muted">
+              Profiles of KAFT's division heads will be published here as the team grows.
             </p>
-            <ul className="mt-6 grid grid-cols-3 gap-3" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <li key={i} className="aspect-square rounded-[4px] border border-dashed border-ink/15 bg-mist" />
-              ))}
-            </ul>
           </div>
         </div>
       </section>
