@@ -26,7 +26,7 @@ export function AboutIntro() {
         <div className="lg:col-span-5" data-reveal>
           <p className="eyebrow flex items-center gap-3 text-royal">
             <span className="h-px w-8 bg-current" aria-hidden="true" />
-            About KAFT
+            <Link to="/about">About KAFT</Link>
           </p>
           <h2 id="about-title" className="mt-5 text-[2rem] font-semibold leading-[1.08] sm:text-[2.6rem]">
             Founded in Sierra Leone. Starting with technology.

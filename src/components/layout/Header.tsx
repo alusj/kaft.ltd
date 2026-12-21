@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export function Header() {
   const divisions = useDirectory();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -28,7 +28,7 @@ export function Header() {
   useEffect(() => {
     setMegaOpen(false);
     setMobileOpen(false);
-  }, [pathname]);
+  }, [key]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

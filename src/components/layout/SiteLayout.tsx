@@ -9,12 +9,12 @@ import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/utils";
 
 export function SiteLayout() {
-  const { pathname, hash } = useLocation();
+  const { key, hash } = useLocation();
   useReveal();
 
   useEffect(() => {
     if (!hash) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       return;
     }
     // Lazy-loaded pages may not have rendered the target yet; retry briefly.
@@ -27,7 +27,7 @@ export function SiteLayout() {
     };
     attempt();
     return () => window.clearTimeout(timer);
-  }, [pathname, hash]);
+  }, [key, hash]);
 
   const wa = whatsappLink(site.contact.whatsapp, "Hello KAFT, I would like to make an inquiry.");
 
