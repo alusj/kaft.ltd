@@ -18,7 +18,10 @@ export function Eyebrow({ accent, children }: { accent: string; children: ReactN
   );
 }
 
-export function DivisionOverview({ division }: { division: Division }) {
+export function DivisionOverview({ division, planned = false }: {
+  division: Pick<Division, "summary" | "description" | "accent" | "audiences">;
+  planned?: boolean;
+}) {
   return (
     <section className="py-20 lg:py-28" aria-labelledby="overview-title">
       <div className="container-site grid gap-14 lg:grid-cols-12">
@@ -31,7 +34,7 @@ export function DivisionOverview({ division }: { division: Division }) {
         </div>
         <div className="lg:col-span-5" data-reveal style={{ "--reveal-delay": "100ms" } as CSSProperties}>
           <div className="rounded-[6px] border border-line bg-white p-7">
-            <h3 className="eyebrow text-muted">Who we serve</h3>
+            <h3 className="eyebrow text-muted">{planned ? "Who we aim to serve" : "Who we serve"}</h3>
             <ul className="mt-5 divide-y divide-line">
               {division.audiences.map((a) => (
                 <li key={a} className="flex items-center gap-3 py-3 text-[0.95rem] text-ink">
@@ -47,15 +50,18 @@ export function DivisionOverview({ division }: { division: Division }) {
   );
 }
 
-export function DivisionCapabilities({ division }: { division: Division }) {
+export function DivisionCapabilities({ division, planned = false }: {
+  division: Pick<Division, "accent" | "capabilities">;
+  planned?: boolean;
+}) {
   return (
     <section className="relative bg-mist py-20 lg:py-28" aria-labelledby="services-title">
       <div className="grid-lines-light pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="container-site relative">
         <div className="max-w-2xl" data-reveal>
-          <Eyebrow accent={division.accent}>What we do</Eyebrow>
+          <Eyebrow accent={division.accent}>{planned ? "Our plans" : "What we do"}</Eyebrow>
           <h2 id="services-title" className="mt-5 text-[1.9rem] font-semibold leading-[1.12] sm:text-[2.4rem]">
-            Services
+            {planned ? "What we plan to offer" : "Services"}
           </h2>
         </div>
         <ul className="mt-12 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-2">
@@ -163,13 +169,13 @@ export function AsideNote({ title, items }: { title: string; items: string[] }) 
   );
 }
 
-export function RelatedDivisions({ current }: { current: Division }) {
-  const others = useDirectory().filter((d) => d.id !== current.id);
+export function RelatedDivisions({ current }: { current: { slug: string } }) {
+  const others = useDirectory().filter((d) => d.slug !== current.slug);
   return (
     <section className="border-t border-line py-20" aria-labelledby="related-title">
       <div className="container-site">
         <h2 id="related-title" className="text-[1.5rem] font-semibold">Explore other divisions</h2>
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="mt-8 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {others.map((d) => (
             <li key={d.id}>
               <Link to={divisionPath(d)} className="group flex h-full flex-col bg-white p-6 transition-colors hover:bg-mist">

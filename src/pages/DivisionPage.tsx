@@ -5,6 +5,7 @@ import { Seo } from "@/components/seo/Seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { useDirectory, useDirectoryLoading } from "@/content/directory";
+import { getPlan } from "@/content/divisionPlans";
 import { getDivisionBySlug } from "@/content/divisions";
 import type { Division, DivisionId } from "@/types/content";
 import {
@@ -42,31 +43,45 @@ export default function DivisionPage() {
       </p>
     );
   if (!entry) return <Navigate to="/divisions" replace />;
-  if (!division || entry.status !== "Active")
+  const planned = entry.status !== "Active";
+  const plan = getPlan(entry.slug, division);
+  if (!division || planned)
     return (
       <>
-        <Seo title={entry.name} description={entry.summary} />
+        <Seo title={entry.name} description={entry.status + " · " + entry.summary} />
         <PageHeader
           eyebrow={entry.status}
           title={entry.name}
           intro={entry.summary}
           crumbs={[{ label: "Divisions", to: "/divisions" }, { label: entry.title }]}
-        />
-        <section className="container-site py-20">
-          <h2 className="text-3xl font-semibold">{entry.status}</h2>
-          {entry.lead && <p className="mt-4">Division lead · {entry.lead}</p>}
-          <p className="my-6 max-w-xl">
-            {entry.status === "Active"
-              ? "Contact our team to discuss this division’s services."
-              : "This division does not offer services yet. You can register your interest in learning with the KAFT community as we develop our plans."}
-          </p>
-          <Link
-            className={buttonClass({})}
-            to={entry.status === "Active" ? "/contact" : "/join?division=" + entry.slug}
-          >
-            {entry.status === "Active" ? "Contact KAFT" : "Join KAFT"}
-          </Link>
-        </section>
+        >
+          {entry.lead && <p className="mt-4 text-white/80">Division lead · {entry.lead}</p>}
+          {planned && <p className="mt-5 text-white/80">Services are not yet available.</p>}
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            {plan && (
+              <Link to="#plans" className={buttonClass({ size: "lg" })}>
+                {planned ? "Explore our plans" : "Explore our focus"}
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
+            <Link
+              className={buttonClass({ variant: "outline-light", size: "lg" })}
+              to={planned ? "/join?division=" + entry.slug : "/contact"}
+            >
+              {planned ? "Join KAFT" : "Contact KAFT"}
+            </Link>
+          </div>
+        </PageHeader>
+        {plan && (
+          <div id="plans" className="scroll-mt-20">
+            <DivisionOverview
+              planned
+              division={{ ...plan, accent: entry.accent, summary: plan.goal, description: plan.example }}
+            />
+            <DivisionCapabilities planned division={{ ...plan, accent: entry.accent }} />
+          </div>
+        )}
+        <RelatedDivisions current={entry} />
       </>
     );
   const Module = modules[division.id];
@@ -78,7 +93,7 @@ export default function DivisionPage() {
         description={`${division.description} Services: ${division.capabilities.map((c) => c.title).join(", ")}.`}
       />
       <PageHeader
-        eyebrow={entry.lead ? "Division lead · " + entry.lead : "Active"}
+        eyebrow={entry.lead ? "Active · Division lead · " + entry.lead : "Active"}
         title={entry.name}
         intro={division.description}
         accent={division.accent}
