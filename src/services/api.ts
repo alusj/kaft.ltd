@@ -4,8 +4,10 @@
  * supabase/migrations). Falls back to a generic JSON form endpoint.
  * No secret keys ever live in this bundle.
  */
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, "");
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+const configuredUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, "");
+// An old local configuration references an unrelated project. Never send KAFT data there.
+export const SUPABASE_URL = configuredUrl?.includes("fmefuiymswwncgbiqgnb") ? undefined : configuredUrl;
+export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 const FORM_ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT?.trim();
 
 export type Backend = "supabase" | "endpoint" | "none";
@@ -79,12 +81,6 @@ export async function insertRecord(table: string, record: Record<string, unknown
   }
   if (backend === "endpoint") {
     return post(FORM_ENDPOINT!, { table, ...record }, options);
-  }
-  if (import.meta.env.DEV) {
-    // Development preview without a backend: simulate a successful submission.
-    console.info(`[dev] Simulated submission to "${table}"`, record);
-    await new Promise((r) => setTimeout(r, 700));
-    return;
   }
   throw new SubmissionError("Form backend is not configured", "not_configured");
 }

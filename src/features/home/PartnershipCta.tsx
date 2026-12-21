@@ -24,13 +24,14 @@ export function PartnershipCta() {
               title={<span id="partner-title">Build what comes next with KAFT.</span>}
               intro="We are seeking partners who share a long-term view of development. Whether you invest, build, teach or innovate, there is a place to work together across our divisions."
               action={
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <ButtonLink to="/partnerships" size="lg">
-                    Start a partnership <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    Partner with KAFT <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </ButtonLink>
-                  <ButtonLink to="/contact" size="lg" variant="ghost" className="border border-line">
-                    Talk to our team
+                  <ButtonLink to="/partnerships?interest=investors#apply" size="lg" variant="ghost" className="border border-line">
+                    Invest in KAFT
                   </ButtonLink>
+                  <ButtonLink to="/join" size="lg" variant="secondary">Join KAFT</ButtonLink>
                 </div>
               }
             />

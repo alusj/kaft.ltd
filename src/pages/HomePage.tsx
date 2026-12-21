@@ -1,4 +1,5 @@
 import { Seo } from "@/components/seo/Seo";
+import { Team } from "@/features/home/Team";
 import { Hero } from "@/features/home/Hero";
 import { AboutIntro } from "@/features/home/AboutIntro";
 import { DivisionsGrid } from "@/features/home/DivisionsGrid";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <DivisionsGrid />
       <Vision />
       <ProjectsShowcase />
+      <Team />
       <PartnershipCta />
       <ContactSection />
       <NewsletterBand />

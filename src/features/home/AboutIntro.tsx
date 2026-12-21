@@ -29,18 +29,15 @@ export function AboutIntro() {
             About KAFT
           </p>
           <h2 id="about-title" className="mt-5 text-[2rem] font-semibold leading-[1.08] sm:text-[2.6rem]">
-            An African-founded company with a global outlook.
+            Founded in Sierra Leone. Starting with technology.
           </h2>
         </div>
         <div className="lg:col-span-7" data-reveal style={{ "--reveal-delay": "100ms" } as React.CSSProperties}>
           <p className="text-[1.15rem] leading-relaxed text-ink">
-            KAFT Limited brings technology, education, entrepreneurship, infrastructure, real estate and construction
-            together under one organization — because lasting development rarely happens in only one of these areas.
+            KAFT builds software, networks and IT systems for organisations in Sierra Leone. We start by understanding how people work and where better tools could save them time.
           </p>
           <p className="mt-5 leading-relaxed">
-            Founded in Sierra Leone and built for growth across Africa and internationally, KAFT is organized into six
-            focused divisions. Each serves its own clients and communities while drawing on the strengths of the others:
-            technical capability, practical skills, business support and the physical infrastructure that enables them.
+            Our ambition is to bring specialists in technology, education, business, the built environment, health and law together under one company. We plan to open each division as we build the team and expertise to support it.
           </p>
           <Link
             to="/about"

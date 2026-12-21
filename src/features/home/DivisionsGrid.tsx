@@ -3,7 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { DivisionIcon } from "@/components/brand/DivisionIcon";
 import { SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
-import { divisions, divisionPath } from "@/content/divisions";
+import { useDirectory } from "@/content/directory";
+import { divisionPath } from "@/content/divisions";
 
 export function DivisionsGrid() {
   return (
@@ -13,8 +14,8 @@ export function DivisionsGrid() {
         <SectionHeading
           align="split"
           eyebrow="Our Divisions"
-          title={<span id="divisions-title">Six divisions, one standard of practical, accountable work.</span>}
-          intro="Each KAFT division has a clear focus and its own team of capabilities, connected by a shared commitment to creating opportunity."
+          title={<span id="divisions-title">Our work today and where we’re going.</span>}
+          intro="Our active divisions provide services today. The others reflect our plans for the years ahead."
           action={
             <ButtonLink to="/divisions" variant="secondary">
               View all divisions <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -22,8 +23,8 @@ export function DivisionsGrid() {
           }
         />
 
-        <ul className="mt-16 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {divisions.map((d, i) => (
+        <ul className="mt-16 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+          {useDirectory().map((d, i) => (
             <li key={d.id} data-reveal style={{ "--reveal-delay": `${(i % 3) * 80}ms` } as React.CSSProperties}>
               <Link
                 to={divisionPath(d)}
@@ -39,14 +40,14 @@ export function DivisionsGrid() {
                     className="flex h-12 w-12 items-center justify-center rounded-[4px] transition-colors duration-300"
                     style={{ backgroundColor: `color-mix(in srgb, ${d.accent} 11%, white)`, color: d.accent }}
                   >
-                    <DivisionIcon id={d.id} className="h-6 w-6" />
+                    <DivisionIcon id={d.icon} className="h-6 w-6" />
                   </span>
-                  <span className="font-mono text-xs text-muted">{d.index}</span>
+                  <span className="font-mono text-xs text-muted">{d.status}</span>
                 </div>
                 <h3 className="mt-8 text-[1.3rem] font-semibold leading-snug">{d.name}</h3>
                 <p className="mt-3 flex-1 text-[0.95rem] leading-relaxed">{d.summary}</p>
                 <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-ink transition-colors group-hover:text-royal">
-                  Explore division
+                  {d.status==="Active"?"Explore division":"View plans"}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </span>
               </Link>

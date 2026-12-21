@@ -9,10 +9,10 @@ if (!siteUrl) {
   process.exit(0);
 }
 
-const divisionSlugs = ["technologies", "academy", "computer-lab", "entrepreneurship", "real-estate", "construction"];
+const divisionSlugs = ["technologies", "academy", "computer-lab", "entrepreneurship", "real-estate", "construction", "health", "legal"];
 const routes = [
   "/", "/about", "/divisions", ...divisionSlugs.map((s) => `/divisions/${s}`),
-  "/projects", "/news", "/partnerships", "/careers", "/contact",
+  "/projects", "/news", "/partnerships", "/join", "/contact",
   "/privacy-policy", "/terms", "/cookie-policy",
 ];
 

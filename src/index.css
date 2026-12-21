@@ -63,7 +63,7 @@
     @apply font-mono text-[0.72rem] font-medium uppercase tracking-[0.18em];
   }
   .container-site {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+    @apply mx-auto w-full px-5 sm:px-8 xl:px-[5vw];
   }
   .grid-lines {
     background-image:
@@ -104,3 +104,10 @@
   .draw { animation: none; stroke-dashoffset: 0; }
   .pulse { animation: none; opacity: 0.8; }
 }
+
+.community-form label { display:block; font-size:.93rem; font-weight:500; color:var(--color-ink); }
+.community-form :is(input:not([type=checkbox]),textarea,select) {
+  display:block; margin-top:.4rem; width:100%; border:1px solid var(--color-line);
+  border-radius:4px; background:white; padding:.65rem .85rem; font-weight:400;
+}
+.community-form input[type=checkbox] { margin-right:.5rem; accent-color:var(--color-royal); }

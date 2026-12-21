@@ -12,7 +12,8 @@ export const companyNav = [
   { label: "Projects & Portfolio", to: "/projects" },
   { label: "News & Insights", to: "/news" },
   { label: "Partnerships", to: "/partnerships" },
-  { label: "Careers", to: "/careers" },
+  { label: "Meet the Team", to: "/about#team" },
+  { label: "Join KAFT", to: "/join" },
   { label: "Contact Us", to: "/contact" },
 ];
 

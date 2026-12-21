@@ -352,6 +352,6 @@ export const divisions: Division[] = [
   },
 ];
 
-export const divisionPath = (d: Division) => `/divisions/${d.slug}`;
+export const divisionPath = (d: {slug:string}) => `/divisions/${d.slug}`;
 export const getDivision = (id: DivisionId) => divisions.find((d) => d.id === id)!;
 export const getDivisionBySlug = (slug: string | undefined) => divisions.find((d) => d.slug === slug);

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { createBrowserRouter, RouterProvider, useRouteError, Link } from "react-router";
+import { Navigate, createBrowserRouter, RouterProvider, useRouteError, Link } from "react-router";
 import { Loader2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import HomePage from "@/pages/HomePage";
@@ -12,7 +12,8 @@ const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
 const NewsPage = lazy(() => import("@/pages/NewsPage"));
 const NewsArticlePage = lazy(() => import("@/pages/NewsArticlePage"));
-const CareersPage = lazy(() => import("@/pages/CareersPage"));
+const JoinPage = lazy(() => import("@/pages/JoinPage"));
+const AdminPage = lazy(() => import("@/pages/AdminPage"));
 const DivisionsPage = simple("DivisionsPage");
 const PartnershipsPage = simple("PartnershipsPage");
 const ContactPage = simple("ContactPage");
@@ -64,7 +65,9 @@ const router = createBrowserRouter([
       { path: "news", element: page(NewsPage) },
       { path: "news/:slug", element: page(NewsArticlePage) },
       { path: "partnerships", element: page(PartnershipsPage) },
-      { path: "careers", element: page(CareersPage) },
+      { path: "careers", element: <Navigate to="/join" replace /> },
+      { path: "join", element: page(JoinPage) },
+      { path: "admin", element: page(AdminPage) },
       { path: "contact", element: page(ContactPage) },
       { path: "privacy-policy", element: page(PrivacyPage) },
       { path: "terms", element: page(TermsPage) },

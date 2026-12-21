@@ -13,14 +13,14 @@ export const site = {
   shortName: "KAFT",
   tagline: "Building Technology. Empowering People. Developing the Future.",
   description:
-    "KAFT Limited is a diversified African company bringing together technology, education, entrepreneurship, infrastructure, real estate, and construction to create meaningful opportunities and sustainable solutions.",
+    "Founded in Sierra Leone, KAFT builds software and digital infrastructure for businesses and institutions. Technology is our first division and the starting point for a company that will bring several professions together.",
   url: clean(env.VITE_SITE_URL)?.replace(/\/$/, "") ?? null,
   foundation: "Founded in Sierra Leone",
   outlook: "Building across Africa and beyond",
   vision:
-    "To build an organization that uses technology, education, innovation, infrastructure, and entrepreneurship to create opportunities and contribute to economic and technological development.",
+    "We envision a future in which a business, school or community in Sierra Leone can draw on a team of local experts across disciplines, from software engineering to health and law.",
   mission:
-    "To provide technology-driven solutions, develop practical skills, support businesses, build digital infrastructure, and participate in sustainable development.",
+    "Our mission is to build digital tools that people can use and maintain, and to help young people develop practical skills by learning alongside experienced practitioners.",
   /** Official company details, from the National Investment Board certificates. */
   company: {
     legalName: "KAFT Limited",

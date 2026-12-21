@@ -111,15 +111,24 @@ These secrets live only on Supabase's servers. They are never in the website cod
 
 ## 7. Recommended security settings
 
-- **Authentication → Sign In / Providers:** turn off **Allow new users to sign up** until the admin dashboard exists.
+- **Authentication → Sign In / Providers:** turn off **Allow new users to sign up** for this staff-only dashboard.
   (Signing up grants nothing anyway, because only users listed in `public.admins` can see submissions.)
 - Only share dashboard access with people who need to read inquiries.
 
 ## Reading submissions today
 
-Until the admin dashboard is built, use **Table Editor**:
+For a fresh project run the complete setup script. For an existing KAFT project with migrations 0001–0003 installed, run `supabase/migrations/0004_community.sql` followed by `supabase/migrations/0005_api_access.sql`. Never use an unrelated project.
 
-- `inquiries` lists every form submission. `type` says which form it came from, and `details` holds division-specific
+Create a staff account with an email and password in Supabase Authentication. Copy its user UUID into the `user_id` column of a new row in `public.admins` and set the role to `owner` or `editor`. Sign in at `/admin`. The session stays in memory and a refresh requires signing in again.
+
+- **Join requests** lets you review membership requests. First approval creates a private profile. Later status changes leave the profile alone.
+- **Team** lets you add existing members and edit profiles. Confirm permission and check Publish to make a profile visible. Clear Active to archive it. The founder record starts private. Only publish it with permission.
+- **Divisions** controls the public directory. New divisions use a generic detail page. Existing specialist forms become available when their division is active.
+- **Invest** uses the partnership form with Investors selected.
+
+For other submissions use **Table Editor**:
+
+- `inquiries` lists contact, service and partnership submissions. `type` says which form it came from, and `details` holds division-specific
   answers (device, program, property, partner type …). Update `status` as you handle them
   (`new` → `in_review` → `responded` → `closed`, or `spam`).
 - `newsletter_subscribers` lists sign-ups.

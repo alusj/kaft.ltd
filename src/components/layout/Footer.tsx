@@ -3,7 +3,8 @@ import { Logo } from "@/components/brand/Logo";
 import { SocialIcon } from "@/components/brand/SocialIcon";
 import { companyNav, legalNav } from "@/config/navigation";
 import { site } from "@/config/site";
-import { divisions, divisionPath } from "@/content/divisions";
+import { useDirectory } from "@/content/directory";
+import { divisionPath } from "@/content/divisions";
 
 export function Footer() {
   const socials = site.social.filter((s) => s.url);
@@ -38,9 +39,9 @@ export function Footer() {
           </div>
 
           <FooterColumn title="Divisions" className="lg:col-span-3">
-            {divisions.map((d) => (
+            {useDirectory().map((d) => (
               <FooterLink key={d.id} to={divisionPath(d)}>
-                {d.shortName}
+                {d.shortName} <small className="text-white/55">· {d.status}</small>
               </FooterLink>
             ))}
           </FooterColumn>

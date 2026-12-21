@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { DirectoryProvider } from "@/content/directory";
 import { Outlet, useLocation } from "react-router";
 import { MessageCircle } from "lucide-react";
 import { Header } from "./Header";
@@ -31,7 +32,7 @@ export function SiteLayout() {
   const wa = whatsappLink(site.contact.whatsapp, "Hello KAFT, I would like to make an inquiry.");
 
   return (
-    <>
+    <DirectoryProvider>
       <Header />
       <main id="main">
         <Outlet />
@@ -48,6 +49,6 @@ export function SiteLayout() {
           <MessageCircle className="h-6 w-6" aria-hidden="true" />
         </a>
       )}
-    </>
+    </DirectoryProvider>
   );
 }

@@ -121,5 +121,26 @@ asAdmin.rows[0].all_new ? ok("every submitted inquiry was stored with status 'ne
 await expectOk("admin can update an inquiry's status", "update public.inquiries set status = 'in_review' where email = 'd@example.com'");
 await db.exec("reset role");
 
+const joinSQL = `insert into public.join_requests(name,email,division,answers,consent)
+ values('Test Member','member@example.org','Health','{"Skills":"Writing","Learning goals":"Editing","Motivation":"Mentoring"}',true)`;
+await asRole("anon");
+await expectOk("visitor can request membership", joinSQL);
+await expectFail("duplicate joins throttled",joinSQL,[],"rate_limited");
+await expectFail("visitor cannot list requests","select * from public.join_requests",[],"42501");
+await expectFail("visitor cannot publish members","insert into public.team_members(name) values ('Fake')",[],"42501");
+await asRole("authenticated",userId);
+if((await db.query("select * from public.join_requests")).rows.length) bad("request leaked");
+await expectFail("ordinary account cannot create profiles","insert into public.team_members(name) values ('Fake')",[],"42501");
+await asRole("authenticated",adminId);
+await expectOk("editor can approve","update public.join_requests set status='Approved'");
+await expectOk("approval is idempotent","update public.join_requests set status='Approved'");
+if((await db.query("select * from public.team_members where name='Test Member' and not published")).rows.length!==1)bad("approval must create one private profile");
+await expectFail("publication requires consent","update public.team_members set published=true",[],"23514");
+await expectOk("publish with consent","update public.team_members set published=true,consent=true where name='Test Member'");
+await expectOk("editor can add divisions","insert into public.division_directory(slug,title,summary,icon,status) values ('health','Health','Wellbeing','health','Coming soon')");
+await asRole("anon");
+if((await db.query("select name from public.team_members")).rows.length!==1)bad("team visibility");else ok("only published profiles are public");
+await db.exec("reset role");
+
 console.log(failed ? `\n${failed} check(s) failed.` : "\nAll database checks passed.");
 process.exit(failed ? 1 : 0);

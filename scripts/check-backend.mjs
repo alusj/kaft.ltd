@@ -53,6 +53,15 @@ try {
   else fail("DANGER: inquiries are publicly readable", "Enable RLS and run all migrations before going live.");
 }
 
+for (const table of ["division_directory", "team_members"]) {
+  const res = await get(table + "?select=*&limit=0");
+  res.ok ? pass(table + " is connected") : fail(table + " unavailable", String(res.status));
+}
+const privateRequests = await get("join_requests?select=id&limit=1");
+[401, 403].includes(privateRequests.status)
+  ? pass("Anonymous reads of join requests denied")
+  : fail("Check join request access", String(privateRequests.status));
+
 if (write) {
   const res = await fetch(`${url}/rest/v1/inquiries`, {
     method: "POST",

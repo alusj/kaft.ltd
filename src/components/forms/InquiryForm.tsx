@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
-import { divisions } from "@/content/divisions";
+import {useDirectory} from "@/content/directory";
 import { site } from "@/config/site";
 import { email, maxLength, minLength, phone, required, validate, type Rule } from "@/lib/validation";
 import { whatsappLink } from "@/lib/utils";
@@ -74,6 +74,7 @@ export function InquiryForm({
   context,
   whatsappIntro = "Hello KAFT,",
 }: InquiryFormProps) {
+  const activeDivisions=useDirectory().filter(d=>d.status==="Active");
   const initial: Values = {
     name: "",
     email: "",
@@ -184,7 +185,7 @@ export function InquiryForm({
             label="Related division"
             name="division"
             placeholder="Not sure / general"
-            options={divisions.map((d) => ({ value: d.id, label: d.shortName }))}
+            options={activeDivisions.map((d) => ({ value: d.id, label: d.shortName }))}
             value={values.division}
             onChange={onChange}
           />

@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { HeroComposition } from "@/components/art/HeroComposition";
 import { ButtonLink } from "@/components/ui/Button";
-import { divisions, divisionPath } from "@/content/divisions";
+import { useDirectory } from "@/content/directory";
+import { divisionPath } from "@/content/divisions";
 import { site } from "@/config/site";
 export function Hero() {
   return (
@@ -56,8 +57,8 @@ export function Hero() {
       {/* Division index strip */}
       <nav aria-label="Divisions" className="relative border-t border-white/10">
         <div className="container-site">
-        <ul className="grid grid-cols-2 gap-px border-x border-white/10 bg-white/10 sm:grid-cols-3 lg:grid-cols-6">
-          {divisions.map((d) => (
+        <ul className="grid grid-cols-2 gap-px border-x border-white/10 bg-white/10 sm:grid-cols-4 2xl:grid-cols-8">
+          {useDirectory().map((d) => (
             <li key={d.id} className="bg-navy-900">
               <Link
                 to={divisionPath(d)}
@@ -68,7 +69,7 @@ export function Hero() {
                   style={{ backgroundColor: d.accent }}
                   aria-hidden="true"
                 />
-                <span className="font-mono text-[0.66rem] text-white/35">{d.index}</span>
+                <span className="font-mono text-[0.66rem] text-white/65">{d.index} · {d.status}</span>
                 <span className="text-[0.88rem] font-medium text-white/85 group-hover:text-white">{d.shortName}</span>
               </Link>
             </li>

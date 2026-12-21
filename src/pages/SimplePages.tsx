@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Seo } from "@/components/seo/Seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { InquiryForm } from "@/components/forms/InquiryForm";
@@ -56,11 +56,11 @@ export const CookiePage = () => <LegalPage title="Cookie Policy" />;
 export function DivisionsPage() {
   return (
     <>
-      <Seo title="Our Divisions" description="Six KAFT divisions spanning technology, education, technical services, entrepreneurship, real estate and construction." />
+      <Seo title="Our Divisions" description="Explore KAFT Technologies and our planned divisions in education, enterprise, construction, real estate, health and law." />
       <PageHeader
         eyebrow="Our Divisions"
-        title="Six focused divisions. One long-term mission."
-        intro="Technology, education, technical services, entrepreneurship, real estate and construction — organized to work independently and together."
+        title="Our divisions and future plans."
+        intro="See which services are available today and where we intend to grow."
         crumbs={[{ label: "Divisions" }]}
       />
       <DivisionsGrid />
@@ -69,6 +69,8 @@ export function DivisionsPage() {
 }
 
 export function PartnershipsPage() {
+  const [params] = useSearchParams();
+  const investor = params.get("interest") === "investors";
   return (
     <>
       <Seo title="Partnerships" description="Partner with KAFT Limited across technology, education, entrepreneurship, real estate and construction." />
@@ -92,6 +94,8 @@ export function PartnershipsPage() {
           <div className="rounded-[6px] border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(7_26_43/0.35)] sm:p-10 lg:col-span-8">
             <InquiryForm
               type="partnership"
+              key={String(investor)}
+              initialValues={investor ? { partner_type: "investors" } : {}}
               showDivision
               extras={[{ name: "partner_type", label: "Partner type", required: true, options: partnerTypes.map((p) => ({ value: p.id, label: p.label })) }]}
               messageLabel="Proposed partnership"

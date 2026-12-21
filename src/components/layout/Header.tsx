@@ -5,10 +5,12 @@ import { Logo } from "@/components/brand/Logo";
 import { DivisionIcon } from "@/components/brand/DivisionIcon";
 import { ButtonLink } from "@/components/ui/Button";
 import { primaryNav } from "@/config/navigation";
-import { divisions, divisionPath } from "@/content/divisions";
+import { useDirectory } from "@/content/directory";
+import { divisionPath } from "@/content/divisions";
 import { cn } from "@/lib/utils";
 
 export function Header() {
+  const divisions = useDirectory();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -53,7 +55,7 @@ export function Header() {
     };
   }, [mobileOpen]);
 
-  const solid = scrolled || megaOpen || mobileOpen;
+  const solid = pathname === "/admin" || scrolled || megaOpen || mobileOpen;
   const hoverOpenedAt = useRef(0);
   const openMega = () => {
     window.clearTimeout(closeTimer.current);
@@ -133,6 +135,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <ButtonLink to="/join" variant={solid?"ghost":"outline-light"} className="hidden lg:inline-flex">Join KAFT</ButtonLink>
           <div className="hidden sm:block">
             <ButtonLink to="/partnerships" variant={solid ? "primary" : "gold"}>
               Partner With Us
@@ -166,10 +169,10 @@ export function Header() {
           <div className="col-span-3 border-r border-line pr-8">
             <p className="eyebrow text-royal">Our Divisions</p>
             <p className="mt-4 font-display text-2xl font-semibold leading-tight text-ink">
-              Six divisions. One commitment to development.
+              Our divisions
             </p>
             <p className="mt-3 text-sm leading-relaxed text-body">
-              Each KAFT division focuses on a distinct area while sharing one standard of practical, accountable work.
+              Explore our current work and plans for future divisions.
             </p>
             <Link
               to="/divisions"
@@ -190,7 +193,7 @@ export function Header() {
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px]"
                     style={{ backgroundColor: `color-mix(in srgb, ${d.accent} 12%, white)`, color: d.accent }}
                   >
-                    <DivisionIcon id={d.id} className="h-5 w-5" />
+                    <DivisionIcon id={d.icon} className="h-5 w-5" />
                   </span>
                   <span>
                     <span className="flex items-center gap-1 text-[0.92rem] font-semibold text-ink">
@@ -200,7 +203,7 @@ export function Header() {
                         aria-hidden="true"
                       />
                     </span>
-                    <span className="mt-1 block text-[0.82rem] leading-snug text-muted">{d.summary}</span>
+                    <span className="mt-1 block text-[0.82rem] leading-snug text-muted">{d.status}</span>
                   </span>
                 </Link>
               </li>
@@ -217,6 +220,7 @@ export function Header() {
 }
 
 function MobileMenu({ open }: { open: boolean }) {
+  const divisions = useDirectory();
   const [divisionsOpen, setDivisionsOpen] = useState(false);
   return (
     <div
@@ -252,8 +256,8 @@ function MobileMenu({ open }: { open: boolean }) {
                     {divisions.map((d) => (
                       <li key={d.id}>
                         <Link to={divisionPath(d)} className="flex items-center gap-3 py-2.5 pl-1 text-[0.95rem] text-body">
-                          <DivisionIcon id={d.id} className="h-4 w-4" style={{ color: d.accent }} />
-                          {d.name}
+                          <DivisionIcon id={d.icon} className="h-4 w-4" style={{ color: d.accent }} />
+                          {d.shortName} · {d.status}
                         </Link>
                       </li>
                     ))}
@@ -272,6 +276,7 @@ function MobileMenu({ open }: { open: boolean }) {
         <ButtonLink to="/partnerships" size="lg" className="mt-8 w-full" tabIndex={open ? 0 : -1}>
           Partner With Us <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </ButtonLink>
+        <ButtonLink to="/join" tabIndex={open ? 0 : -1} variant="secondary" className="mt-3 w-full">Join KAFT</ButtonLink>
       </nav>
     </div>
   );

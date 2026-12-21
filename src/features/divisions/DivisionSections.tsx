@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { DivisionIcon } from "@/components/brand/DivisionIcon";
 import { InquiryForm, type InquiryFormProps } from "@/components/forms/InquiryForm";
-import { divisions, divisionPath } from "@/content/divisions";
+import { useDirectory } from "@/content/directory";
+import { divisionPath } from "@/content/divisions";
 import type { Division } from "@/types/content";
 
 export const tint = (accent: string, pct = 11) => `color-mix(in srgb, ${accent} ${pct}%, white)`;
@@ -163,7 +164,7 @@ export function AsideNote({ title, items }: { title: string; items: string[] }) 
 }
 
 export function RelatedDivisions({ current }: { current: Division }) {
-  const others = divisions.filter((d) => d.id !== current.id);
+  const others = useDirectory().filter((d) => d.id !== current.id);
   return (
     <section className="border-t border-line py-20" aria-labelledby="related-title">
       <div className="container-site">
@@ -173,9 +174,9 @@ export function RelatedDivisions({ current }: { current: Division }) {
             <li key={d.id}>
               <Link to={divisionPath(d)} className="group flex h-full flex-col bg-white p-6 transition-colors hover:bg-mist">
                 <span className="flex h-10 w-10 items-center justify-center rounded-[4px]" style={{ backgroundColor: tint(d.accent), color: d.accent }}>
-                  <DivisionIcon id={d.id} className="h-5 w-5" />
+                  <DivisionIcon id={d.icon} className="h-5 w-5" />
                 </span>
-                <span className="mt-5 flex-1 text-[0.95rem] font-semibold text-ink">{d.shortName}</span>
+                <span className="mt-5 flex-1 text-[0.95rem] font-semibold text-ink">{d.shortName} · {d.status}</span>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm text-muted group-hover:text-royal">
                   Explore <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
