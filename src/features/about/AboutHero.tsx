@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { ArrowDown, ChevronRight } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
@@ -13,10 +13,11 @@ function RisingTitle({ text, start = 120 }: { text: string; start?: number }) {
   return (
     <>
       {text.split(" ").map((word, i) => (
-        <span key={i} className="word-mask">
-          <span style={{ "--d": `${start + i * 70}ms` } as CSSProperties}>{word}</span>
-          {" "}
-        </span>
+        <Fragment key={i}>
+          <span className="word-mask">
+            <span style={{ "--d": `${start + i * 70}ms` } as CSSProperties}>{word}</span>
+          </span>{" "}
+        </Fragment>
       ))}
     </>
   );
