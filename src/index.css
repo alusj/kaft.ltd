@@ -111,3 +111,96 @@
   border-radius:4px; background:white; padding:.65rem .85rem; font-weight:400;
 }
 .community-form input[type=checkbox] { margin-right:.5rem; accent-color:var(--color-royal); }
+
+/* ── About page ─────────────────────────────────────────────────────── */
+.about-anchor, #team { scroll-margin-top: 8.5rem; }
+@media (min-width: 1024px) { .about-anchor, #team { scroll-margin-top: 6rem; } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Reading progress bar along the top edge */
+.reading-progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px;
+  background: linear-gradient(90deg, var(--color-electric), var(--color-gold));
+  transform: scaleX(var(--p, 0)); transform-origin: left; pointer-events: none;
+}
+
+/* Heading words slide up from behind a mask */
+.word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.word-mask > span { display: inline-block; animation: word-up 0.9s var(--ease-out-soft) both; animation-delay: var(--d, 0ms); }
+@keyframes word-up { from { transform: translateY(110%); } to { transform: none; } }
+
+/* Pointer light in the hero (desktop only, set from JS) */
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), rgb(38 132 255 / 0.13), transparent 45%);
+}
+
+/* Drifting colour glows */
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5%, -6%, 0) scale(1.08); }
+  100% { transform: translate3d(-4%, 4%, 0) scale(0.95); }
+}
+.glow { animation: drift 22s ease-in-out infinite alternate; }
+
+/* Division orbit */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit-spin { animation: orbit 90s linear infinite; }
+.orbit-counter { animation: orbit 90s linear infinite reverse; }
+.orbit-rev { animation: orbit 140s linear infinite reverse; }
+@keyframes dash-flow { to { stroke-dashoffset: -12; } }
+.flow { stroke-dasharray: 1 2; animation: dash-flow 3s linear infinite; }
+@keyframes halo { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
+.halo { animation: halo 3.6s var(--ease-out-soft) infinite; animation-delay: var(--d, 0s); }
+@keyframes live { 0%, 100% { box-shadow: 0 0 0 0 rgb(38 132 255 / 0.6); } 70% { box-shadow: 0 0 0 6px rgb(38 132 255 / 0); } }
+.live-dot { animation: live 2.2s ease-out infinite; }
+
+/* Light sweep across the quote card */
+@keyframes sheen { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.sheen { background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.07) 50%, transparent 65%); animation: sheen 7s ease-in-out infinite; }
+
+/* Facts strip dividers */
+.fact + .fact { border-top-width: 1px; }
+@media (min-width: 640px) {
+  .fact:nth-child(2) { border-top-width: 0; }
+  .fact:nth-child(even) { border-left-width: 1px; }
+}
+@media (min-width: 1024px) {
+  .fact + .fact { border-top-width: 0; border-left-width: 1px; }
+}
+
+/* Extra reveal directions */
+[data-reveal="left"] { transform: translateX(-22px); }
+[data-reveal="scale"] { transform: scale(0.96); }
+
+/* Lines that draw in when their block becomes visible */
+.line-grow { transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease-out-soft) 0.25s; }
+.line-grow-y { transform: scaleY(0); transform-origin: top; transition: transform 1.6s var(--ease-out-soft) 0.2s; }
+.is-visible .line-grow, .is-visible > .line-grow-y, .is-visible.line-grow { transform: none; }
+.toc-fill { transition: height 0.5s var(--ease-out-soft); }
+
+/* Gentle lift on hover (pointer devices) */
+.hover-lift { transition: transform 0.35s var(--ease-out-soft), box-shadow 0.35s var(--ease-out-soft), border-color 0.35s; }
+@media (hover: hover) {
+  .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgb(7 26 43 / 0.35); border-color: rgb(38 132 255 / 0.35); }
+}
+
+/* Heartbeat line: draws once, then a light pulse runs along it */
+.ecg-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease-out-soft) 0.2s; }
+.is-visible .ecg-line { stroke-dashoffset: 0; }
+.ecg-pulse { stroke-dasharray: 0.07 0.93; stroke-dashoffset: 1; opacity: 0; }
+.is-visible .ecg-pulse { opacity: 0.9; animation: ecg-run 3s linear 2.2s infinite; }
+@keyframes ecg-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal="left"], [data-reveal="scale"] { opacity: 1; transform: none; transition: none; }
+  .word-mask > span, .glow, .orbit-spin, .orbit-counter, .orbit-rev, .flow, .halo, .live-dot, .sheen, .ecg-pulse { animation: none; }
+  .halo, .sheen, .ecg-pulse { opacity: 0; }
+  .line-grow, .line-grow-y { transform: none; transition: none; }
+  .ecg-line { stroke-dashoffset: 0; transition: none; }
+  .hover-lift, .toc-fill { transition: none; }
+  .hover-lift:hover { transform: none; }
+  .spotlight::before { display: none; }
+}
