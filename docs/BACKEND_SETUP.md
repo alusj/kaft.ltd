@@ -117,9 +117,15 @@ These secrets live only on Supabase's servers. They are never in the website cod
 
 ## Reading submissions today
 
-For a fresh project run the complete setup script. For an existing KAFT project with migrations 0001–0003 installed, run `supabase/migrations/0004_community.sql` followed by `supabase/migrations/0005_api_access.sql`. Never use an unrelated project.
+For a fresh project run the complete setup script. For an existing KAFT project with migrations 0001–0003 installed, run `supabase/migrations/0004_community.sql`, `0005_api_access.sql` and then `0006_admin_portal.sql`. For a project that already has 0005, run only `0006_admin_portal.sql`. Never use an unrelated project.
 
-Create a staff account with an email and password in Supabase Authentication. Copy its user UUID into the `user_id` column of a new row in `public.admins` and set the role to `owner` or `editor`. Sign in at `/admin`. The session stays in memory and a refresh requires signing in again.
+The first owner: create a staff account with an email and password in Supabase Authentication, then in the SQL Editor run
+`insert into public.admins (user_id, role) select id, 'owner' from auth.users where lower(email) = lower('you@example.com') on conflict (user_id) do update set role = 'owner';`.
+Sign in at `/admin`. The session lasts while the browser tab stays open.
+
+After that, owners manage admins from **Admins** in `/admin`: add an email as Owner or Editor, change a role, or remove access. At least one owner always stays. If the person has no account yet, the page creates one with a temporary password the owner chooses. That needs the `admin-create-account` Edge Function: **Edge Functions → Deploy a new function → Via editor**, name it `admin-create-account`, paste `supabase/functions/admin-create-account/index.ts`, and turn off **Verify JWT** (the function checks the caller's session and owner role itself). New admins change their password under **Your account**.
+
+- **News, Projects, Properties and Courses** are edited in `/admin` and appear on the website as soon as they are saved and published. Projects also need **Verified**. Pictures are resized in the browser and stored with the record.
 
 - **Join requests** lets you review membership requests. First approval creates a private profile. Later status changes leave the profile alone.
 - **Team** lets you add existing members and edit profiles. Confirm permission and check Publish to make a profile visible. Clear Active to archive it. The founder record starts private. Only publish it with permission.

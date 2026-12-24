@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, Award, BookOpen, CalendarDays, Info, MonitorPlay } from "lucide-react";
 import { PlaceholderBadge } from "@/components/ui/Section";
 import { PLACEHOLDER_TEXT } from "@/config/site";
-import { courses } from "@/content/courses";
+import { useCourses } from "@/services/content";
 import { cn } from "@/lib/utils";
 import type { Division } from "@/types/content";
 import { DivisionInquiry, Eyebrow, tint } from "../DivisionSections";
@@ -31,6 +31,7 @@ const learningInfo = [
 ];
 
 export function AcademyModule({ division }: { division: Division }) {
+  const { items: courses } = useCourses();
   const tracks = ["All", ...Array.from(new Set(courses.map((c) => c.track)))];
   const [track, setTrack] = useState("All");
   const [program, setProgram] = useState("");

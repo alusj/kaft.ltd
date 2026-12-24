@@ -7,7 +7,8 @@ import { FilterTabs } from "@/components/ui/FilterTabs";
 import { SelectField } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PlaceholderProjectCard, ProjectCard } from "@/components/projects/ProjectCards";
-import { projectCategories, projects } from "@/content/projects";
+import { projectCategories } from "@/content/projects";
+import { useProjects } from "@/services/content";
 import { divisions } from "@/content/divisions";
 import type { ProjectCategory } from "@/types/content";
 
@@ -16,6 +17,7 @@ type Filter = "all" | ProjectCategory;
 export default function ProjectsPage() {
   const [category, setCategory] = useState<Filter>("all");
   const [division, setDivision] = useState("");
+  const { items: projects } = useProjects();
   const visible = projects.filter(
     (p) => (category === "all" || p.category === category) && (!division || p.divisionId === division),
   );

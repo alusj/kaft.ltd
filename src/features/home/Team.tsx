@@ -3,14 +3,20 @@ import { SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { connected, request, type Member } from "@/services/community";
 import { site } from "@/config/site";
-export function Team() {
+/** Published members from the admin portal. `join` adds the "Grow with KAFT" card. */
+export function Team({ join = true }: { join?: boolean }) {
   const [members, set] = useState<Member[]>([]);
   useEffect(() => {
-    if (connected)
+    if (!connected) return;
+    const load = () =>
       request<Member[]>("rest/v1/team_members?published=eq.true&active=eq.true&order=featured.desc,priority,name")
         .then(set)
         .catch(() => set([]));
+    load();
+    window.addEventListener("content-change", load);
+    return () => window.removeEventListener("content-change", load);
   }, []);
+  if (!join && connected && !members.length) return null;
   return (
     <section id="team" className="bg-mist py-20 lg:py-28">
       <div className="container-site">
@@ -35,7 +41,7 @@ export function Team() {
               <p>{[m.position, m.division].filter(Boolean).join(" · ")}</p>
               <p className="mt-4">{m.bio}</p>
               <p className="mt-3 text-sm">{m.skills}</p>
-              {m.links.map(
+              {(m.links ?? []).map(
                 (url, i) =>
                   /^https:\/\//i.test(url) && (
                     <a
@@ -51,6 +57,7 @@ export function Team() {
               )}
             </article>
           ))}
+          {join && (
           <div className="rounded-md bg-navy-900 p-8 text-white">
             <h3 className="text-xl font-semibold text-white">Grow with KAFT</h3>
             <p className="my-5 text-white/75">
@@ -59,6 +66,7 @@ export function Team() {
             </p>
             <ButtonLink to="/join">Join KAFT →</ButtonLink>
           </div>
+          )}
         </div>
       </div>
     </section>

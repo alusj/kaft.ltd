@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Seo } from "@/components/seo/Seo";
 import { useDirectory } from "@/content/directory";
 import { connected, request } from "@/services/community";
+import { Team } from "@/features/home/Team";
 const steps = ["About you", "Your interests", "Learning together", "Participation"];
 export default function JoinPage() {
   const divisions = useDirectory();
@@ -206,6 +207,7 @@ export default function JoinPage() {
           </form>
         )}
       </section>
+      <Team join={false} />
     </>
   );
 }

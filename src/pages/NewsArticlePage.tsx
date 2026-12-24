@@ -3,13 +3,15 @@ import { ArrowLeft } from "lucide-react";
 import { Seo } from "@/components/seo/Seo";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { formatDate, getNewsPost, newsCategories } from "@/content/news";
+import { formatDate, newsCategories } from "@/content/news";
+import { useNews } from "@/services/content";
 import { getDivision } from "@/content/divisions";
 
 export default function NewsArticlePage() {
   const { slug } = useParams();
-  const post = getNewsPost(slug);
-  if (!post) return <Navigate to="/news" replace />;
+  const { items, loading } = useNews();
+  const post = items.find((p) => p.slug === slug);
+  if (!post) return loading ? <div className="min-h-[60vh]" aria-busy="true" /> : <Navigate to="/news" replace />;
   const category = newsCategories.find((c) => c.id === post.category)?.label;
   const division = post.divisionId ? getDivision(post.divisionId) : null;
 

@@ -1,36 +1,26 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { defaults, useDirectory } from "@/content/directory";
 import { connected, request, type Member, type JoinRequest, type Entry } from "@/services/community";
+import { contentChanged } from "@/services/content";
+import { ContentEditor } from "@/features/admin/ContentEditor";
+import { contentTables } from "@/features/admin/tables";
+import { AdminsPanel } from "@/features/admin/AdminsPanel";
+import { AccountPanel } from "@/features/admin/AccountPanel";
+import { expiresSoon, keepSession, renew, savedSession, signIn, type Session } from "@/features/admin/session";
+import { jpeg } from "@/features/admin/images";
 
 async function portrait(file: File) {
   if (!file.size) return;
-  if (file.size > 8000000) throw Error("Choose a photo under 8 MB.");
-  const image = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  const side = Math.min(image.width, image.height);
-  canvas.width = canvas.height = Math.min(side, 480);
-  canvas
-    .getContext("2d")!
-    .drawImage(
-      image,
-      (image.width - side) / 2,
-      (image.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
-  image.close();
-  return canvas.toDataURL("image/jpeg", 0.82);
+  return jpeg(file, { max: 480, square: true, quality: 0.82 });
 }
 const statuses = ["Pending", "Under review", "On hold", "Approved", "Declined", "Archived"];
 const panel = "space-y-4 rounded-md border border-line bg-white p-6";
 export default function AdminPage() {
   const divisions = useDirectory();
-  const [token, session] = useState("");
+  const [session, setSession] = useState<Session | null>(() => (connected ? savedSession() : null));
+  const current = useRef(session);
+  current.current = session;
   const [members, setMembers] = useState<Member[]>([]);
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [saved, setSaved] = useState<Entry[]>([]);
@@ -39,13 +29,30 @@ export default function AdminPage() {
   const [tab, select] = useState("Team");
   const [filter, filterBy] = useState("");
   const [version, reset] = useState(0);
+  const token = useCallback(async () => {
+    let s = current.current;
+    if (!s) throw Error("Please sign in again.");
+    if (expiresSoon(s)) {
+      s = await renew(s).catch(() => {
+        keepSession(null);
+        setSession(null);
+        throw Error("Please sign in again.");
+      });
+      keepSession(s);
+      setSession(s);
+      current.current = s;
+    }
+    return s.access_token;
+  }, []);
   function clear() {
-    session("");
+    keepSession(null);
+    setSession(null);
     setMembers([]);
     setRequests([]);
     setSaved([]);
   }
-  async function refresh(key: string) {
+  async function refresh() {
+    const key = await token();
     const [team, joins, entries] = await Promise.all([
       request<Member[]>("rest/v1/team_members?order=priority,name", key),
       request<JoinRequest[]>("rest/v1/join_requests?order=created_at.desc", key),
@@ -68,20 +75,19 @@ export default function AdminPage() {
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (current.current) void run(refresh);
+    // Load once when a saved session is reopened.
+  }, []);
   function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     run(async () => {
-      const auth = await request<{ access_token: string; user: { id: string } }>(
-        "auth/v1/token?grant_type=password",
-        "",
-        "POST",
-        Object.fromEntries(data),
-      );
-      const roles = await request<{ role: string }[]>("rest/v1/admins?user_id=eq." + auth.user.id, auth.access_token);
-      if (!["owner", "editor"].includes(roles[0]?.role)) throw Error("Editor access required.");
-      await refresh(auth.access_token);
-      session(auth.access_token);
+      const s = await signIn(String(data.get("email")).trim(), String(data.get("password")));
+      keepSession(s);
+      current.current = s;
+      setSession(s);
+      await refresh();
     });
   }
   function save(e: FormEvent<HTMLFormElement>, table: string, query = "", existingPhoto = "") {
@@ -109,9 +115,10 @@ export default function AdminPage() {
           throw Error("This division already exists.");
       }
       delete record.original;
-      await request("rest/v1/" + table + query, token, query ? "PATCH" : "POST", record);
+      await request("rest/v1/" + table + query, await token(), query ? "PATCH" : "POST", record);
       if (table === "division_directory") window.dispatchEvent(new Event("directory-change"));
-      await refresh(token);
+      await refresh();
+      contentChanged();
       notify("Saved.");
     });
   }
@@ -119,7 +126,17 @@ export default function AdminPage() {
     return (
       <details className={panel} key={m?.id ?? "add"}>
         <summary className="cursor-pointer font-semibold text-ink">
-          {m ? m.name + " · " + (!m.active ? "Archived" : m.published ? "Published" : "Private") : "+ Add member"}
+          {m
+            ? m.name +
+              " · " +
+              (!m.active
+                ? "Archived"
+                : m.published
+                  ? "On the website"
+                  : m.consent
+                    ? "Private: tick Publish on website"
+                    : "Private: needs the member’s agreement and Publish ticked")
+            : "+ Add member"}
         </summary>
         <form
           className="grid gap-4 sm:grid-cols-2"
@@ -248,6 +265,15 @@ export default function AdminPage() {
       </details>
     );
   }
+  const props = { token, run, busy, notify };
+  const tabs = [
+    "Team",
+    "Join requests",
+    "Divisions",
+    ...Object.keys(contentTables),
+    ...(session?.role === "owner" ? ["Admins"] : []),
+    "Your account",
+  ];
   return (
     <section className="community-form container-site space-y-6 pb-20 pt-32">
       <h1 className="text-3xl font-semibold">KAFT administration</h1>
@@ -256,7 +282,7 @@ export default function AdminPage() {
           {message}
         </p>
       )}
-      {!token ? (
+      {!session ? (
         <form onSubmit={login} className={panel + " max-w-lg"}>
           <label>
             Email
@@ -272,7 +298,7 @@ export default function AdminPage() {
       ) : (
         <>
           <div className="flex flex-wrap gap-3">
-            {["Team", "Join requests", "Divisions"].map((t) => (
+            {tabs.map((t) => (
               <Button
                 key={t}
                 disabled={busy}
@@ -285,16 +311,17 @@ export default function AdminPage() {
                 {t}
               </Button>
             ))}
-            <Button variant="ghost" disabled={busy} onClick={() => run(() => refresh(token))}>
+            <Button variant="ghost" disabled={busy} onClick={() => run(refresh)}>
               Refresh
             </Button>
             <Button
               variant="ghost"
               disabled={busy}
               onClick={() => {
+                const key = session.access_token;
                 clear();
                 notify("");
-                void request("auth/v1/logout?scope=local", token, "POST").catch(() => {});
+                void request("auth/v1/logout?scope=local", key, "POST").catch(() => {});
               }}
             >
               Sign out
@@ -305,9 +332,18 @@ export default function AdminPage() {
               <option key={d.slug}>{d.title}</option>
             ))}
           </datalist>
+          {tab in contentTables && (
+            <ContentEditor key={tab} config={contentTables[tab]} {...props} />
+          )}
+          {tab === "Admins" && <AdminsPanel {...props} me={session.user.id} />}
+          {tab === "Your account" && <AccountPanel {...props} email={session.user.email} role={session.role} />}
           <div className="space-y-4" key={version}>
             {tab === "Team" && (
               <>
+                <p>
+                  A member shows on the Home, About and Join pages when Active, Member agrees to public display and
+                  Publish on website are all ticked.
+                </p>
                 {member()}
                 {members.map(member)}
               </>

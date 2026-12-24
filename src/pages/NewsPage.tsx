@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { formatDate, newsCategories, newsPosts } from "@/content/news";
+import { formatDate, newsCategories } from "@/content/news";
+import { useNews } from "@/services/content";
 import type { NewsCategory, NewsPost } from "@/types/content";
 
 type Filter = "all" | NewsCategory;
@@ -14,6 +15,7 @@ const categoryLabel = (id: NewsCategory) => newsCategories.find((c) => c.id === 
 
 export default function NewsPage() {
   const [filter, setFilter] = useState<Filter>("all");
+  const { items: newsPosts } = useNews();
   const visible = newsPosts.filter((p) => filter === "all" || p.category === filter);
   const [featured, ...rest] = visible;
 

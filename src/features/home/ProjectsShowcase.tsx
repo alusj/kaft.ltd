@@ -4,13 +4,15 @@ import { SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { PlaceholderProjectCard, ProjectCard } from "@/components/projects/ProjectCards";
-import { projectCategories, projects } from "@/content/projects";
+import { projectCategories } from "@/content/projects";
+import { useProjects } from "@/services/content";
 import type { ProjectCategory } from "@/types/content";
 
 type Filter = "all" | ProjectCategory;
 
 export function ProjectsShowcase() {
   const [filter, setFilter] = useState<Filter>("all");
+  const { items: projects } = useProjects();
   const visible = projects.filter((p) => filter === "all" || p.category === filter).slice(0, 6);
   const placeholderCats = filter === "all" ? projectCategories.slice(0, 3) : projectCategories.filter((c) => c.id === filter);
 

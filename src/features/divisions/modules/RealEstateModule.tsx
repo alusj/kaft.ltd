@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, BedDouble, Bath, Building2, ImageIcon, MapPin, Ruler, X } from "lucide-react";
 import { SelectField, TextField } from "@/components/ui/Field";
-import { listingTypeLabels, properties, propertyTypeLabels } from "@/content/properties";
+import { listingTypeLabels, propertyTypeLabels } from "@/content/properties";
+import { useProperties } from "@/services/content";
 import type { Division, Property } from "@/types/content";
 import { DivisionInquiry, Eyebrow, tint } from "../DivisionSections";
 
@@ -19,6 +20,7 @@ const interestOptions = [
 const listingToInterest: Record<Property["listingType"], string> = { sale: "buy", rent: "rent", lease: "rent", land: "land" };
 
 export function RealEstateModule({ division }: { division: Division }) {
+  const { items: properties } = useProperties();
   const [filters, setFilters] = useState({ listing: "", type: "", location: "" });
   const [selected, setSelected] = useState<Property | null>(null);
   const [interest, setInterest] = useState("");
@@ -31,7 +33,7 @@ export function RealEstateModule({ division }: { division: Division }) {
         (!filters.type || p.propertyType === filters.type) &&
         (!q || p.location.toLowerCase().includes(q) || p.title.toLowerCase().includes(q)),
     );
-  }, [filters]);
+  }, [filters, properties]);
 
   const onFilter = (name: string, value: string) => setFilters((f) => ({ ...f, [name]: value }));
   const filtersActive = Object.values(filters).some(Boolean);

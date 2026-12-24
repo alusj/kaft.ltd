@@ -5,3 +5,7 @@ project_id = "kaft-website"
 [functions.notify-inquiry]
 # Called by a Database Webhook with a shared secret header, not by signed-in users.
 verify_jwt = false
+
+[functions.admin-create-account]
+# Checks the caller's own session and owner role in code (works with the new API keys).
+verify_jwt = false
