@@ -59,7 +59,8 @@ export const contentTables: Record<string, TableConfig> = {
     table: "properties",
     noun: "property",
     order: "created_at.desc",
-    intro: "Published listings appear on the Real Estate division page.",
+    intro:
+      "Published listings appear on the Real Estate division page once Real Estate is set to Active under Divisions.",
     status: (r) => `${shown(r)} · ${String(r.status ?? "available").replace("_", " ")}`,
     fields: [
       { name: "title", label: "Title", required: true },
@@ -92,7 +93,8 @@ export const contentTables: Record<string, TableConfig> = {
     table: "courses",
     noun: "course",
     order: "sort_order,title",
-    intro: "Published programs appear on the Academy division page and in its enrolment form.",
+    intro:
+      "Published programs appear on the Academy division page and in its enrolment form once Academy is set to Active under Divisions.",
     status: (r) => `${shown(r)}${r.enrollment_open ? " · Enrolling" : ""}`,
     prepare: (r) => {
       if (r.sort_order == null) r.sort_order = 100;
