@@ -34,8 +34,12 @@ export function Team({ join = true }: { join?: boolean }) {
             </article>
           )}
           {members.map((m) => (
-            <article className="rounded-md border border-line bg-white p-8 [overflow-wrap:anywhere]" key={m.id}>
-              {m.photo && <img alt="" className="mb-5 size-24 rounded object-cover" src={m.photo} />}
+            <article
+              className="overflow-hidden rounded-md border border-line bg-white [overflow-wrap:anywhere]"
+              key={m.id}
+            >
+              <Photos member={m} />
+              <div className="p-8">
               <p className="eyebrow text-royal">{m.category}</p>
               <h3 className="mt-5 text-xl font-semibold">{m.name}</h3>
               <p>{[m.position, m.division].filter(Boolean).join(" · ")}</p>
@@ -55,6 +59,7 @@ export function Team({ join = true }: { join?: boolean }) {
                     </a>
                   ),
               )}
+              </div>
             </article>
           ))}
           {join && (
@@ -70,5 +75,42 @@ export function Team({ join = true }: { join?: boolean }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The profile photo as a large square, with up to 4 more photos in one row under it. */
+function Photos({ member: m }: { member: Member }) {
+  const extras = (m.photos ?? []).filter(Boolean).slice(0, 4);
+  const [shown, show] = useState(-1);
+  const main = shown >= 0 ? extras[shown] : m.photo || extras[0];
+  if (!main) return null;
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        className="block w-full cursor-default"
+        onClick={() => show(-1)}
+        aria-label={shown >= 0 ? "Show profile photo" : undefined}
+        tabIndex={shown >= 0 ? 0 : -1}
+      >
+        <img alt={m.name} className="aspect-square w-full object-cover" src={main} loading="lazy" decoding="async" />
+      </button>
+      {extras.length > 0 && (
+        <div className="grid grid-cols-4 gap-1">
+          {extras.map((src, i) => (
+            <button
+              type="button"
+              key={i}
+              onClick={() => show(shown === i ? -1 : i)}
+              aria-label={`Photo ${i + 2} of ${m.name}`}
+              aria-pressed={shown === i}
+              className={shown === i ? "outline outline-2 -outline-offset-2 outline-royal" : undefined}
+            >
+              <img alt="" className="aspect-square w-full object-cover" src={src} loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

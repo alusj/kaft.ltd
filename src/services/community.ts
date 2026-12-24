@@ -55,6 +55,8 @@ export interface Member {
   category: string;
   bio: string;
   photo: string;
+  /** Up to 4 more photos (needs setup 0007) */
+  photos?: string[];
   links: string[];
   skills: string;
   joined: string | null;

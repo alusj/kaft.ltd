@@ -117,7 +117,7 @@ These secrets live only on Supabase's servers. They are never in the website cod
 
 ## Reading submissions today
 
-For a fresh project run the complete setup script. For an existing KAFT project with migrations 0001–0003 installed, run `supabase/migrations/0004_community.sql`, `0005_api_access.sql` and then `0006_admin_portal.sql`. For a project that already has 0005, run only `0006_admin_portal.sql`. Never use an unrelated project.
+For a fresh project run the complete setup script. For an existing KAFT project with migrations 0001–0003 installed, run `supabase/migrations/0004_community.sql`, `0005_api_access.sql` and then `0006_admin_portal.sql`. For a project that already has 0005, run `0006_admin_portal.sql`, then `0007_member_photos.sql` (extra team photos). Never use an unrelated project.
 
 The first owner: create a staff account with an email and password in Supabase Authentication, then in the SQL Editor run
 `insert into public.admins (user_id, role) select id, 'owner' from auth.users where lower(email) = lower('you@example.com') on conflict (user_id) do update set role = 'owner';`.

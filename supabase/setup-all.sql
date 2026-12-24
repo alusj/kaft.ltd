@@ -1,4 +1,4 @@
--- KAFT website: complete database setup (generated from supabase/migrations/0001-0006).
+-- KAFT website: complete database setup (generated from supabase/migrations/0001-0007).
 -- Paste this whole file into Supabase > SQL Editor > New query, then click Run. Run it once.
 -- Source of truth stays in supabase/migrations/; regenerate this file if those change.
 begin;
@@ -451,5 +451,22 @@ insert into public.courses (slug, title, category, level, summary, published, so
   ('ai', 'AI & Emerging Technologies', 'Creative & emerging tech', 'Intermediate', 'A practical introduction to artificial intelligence and how to use it responsibly.', true, 90),
   ('professional', 'Professional & Entrepreneurship Skills', 'Professional growth', 'All levels', 'Workplace skills, communication and the foundations of starting a business.', true, 100)
 on conflict (slug) do nothing;
+
+
+-- ===== 0007_member_photos.sql =====
+-- KAFT team cards: up to 4 more photos under each member's profile photo.
+-- For a project that already has 0001–0006. Paste into Supabase > SQL Editor and run once.
+
+alter table public.team_members add column if not exists photos text[] not null default '{}';
+
+alter table public.team_members drop constraint if exists team_members_photos_check;
+alter table public.team_members add constraint team_members_photos_check check (
+  cardinality(photos) <= 4
+  and length(array_to_string(photos, '')) < 1600000
+  and (
+    cardinality(photos) = 0
+    or array_to_string(photos, '|') ~ '^data:image/jpeg;base64,[A-Za-z0-9+/=]+(\|data:image/jpeg;base64,[A-Za-z0-9+/=]+)*$'
+  )
+);
 
 commit;
