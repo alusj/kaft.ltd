@@ -1,19 +1,20 @@
-import { lazy, Suspense, type ComponentType } from "react";
-import { Navigate, createBrowserRouter, RouterProvider, useRouteError, Link } from "react-router";
+import { Suspense, type ComponentType } from "react";
+import { Navigate, createBrowserRouter, RouterProvider, useRouteError } from "react-router";
 import { Loader2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import HomePage from "@/pages/HomePage";
+import { isStaleBuildError, lazyPage, reloadForNewBuild } from "@/lib/staleBuild";
 
 const simple = (name: keyof typeof import("@/pages/SimplePages")) =>
-  lazy(() => import("@/pages/SimplePages").then((m) => ({ default: m[name] as ComponentType })));
+  lazyPage(() => import("@/pages/SimplePages").then((m) => ({ default: m[name] as ComponentType })));
 
-const DivisionPage = lazy(() => import("@/pages/DivisionPage"));
-const AboutPage = lazy(() => import("@/pages/AboutPage"));
-const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
-const NewsPage = lazy(() => import("@/pages/NewsPage"));
-const NewsArticlePage = lazy(() => import("@/pages/NewsArticlePage"));
-const JoinPage = lazy(() => import("@/pages/JoinPage"));
-const AdminPage = lazy(() => import("@/pages/AdminPage"));
+const DivisionPage = lazyPage(() => import("@/pages/DivisionPage"));
+const AboutPage = lazyPage(() => import("@/pages/AboutPage"));
+const ProjectsPage = lazyPage(() => import("@/pages/ProjectsPage"));
+const NewsPage = lazyPage(() => import("@/pages/NewsPage"));
+const NewsArticlePage = lazyPage(() => import("@/pages/NewsArticlePage"));
+const JoinPage = lazyPage(() => import("@/pages/JoinPage"));
+const AdminPage = lazyPage(() => import("@/pages/AdminPage"));
 const DivisionsPage = simple("DivisionsPage");
 const PartnershipsPage = simple("PartnershipsPage");
 const ContactPage = simple("ContactPage");
@@ -33,11 +34,25 @@ function PageLoader() {
 function RouteError() {
   const error = useRouteError();
   if (import.meta.env.DEV) console.error(error);
+  // A page file from an older deploy: reload once to get the current site.
+  if (isStaleBuildError(error) && reloadForNewBuild()) return <PageLoader />;
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-navy-900 px-6 text-center text-white">
       <h1 className="text-3xl font-semibold text-white">Something went wrong.</h1>
       <p className="text-white/70">Please refresh the page or return to the homepage.</p>
-      <Link to="/" className="mt-2 rounded bg-electric px-5 py-2.5 text-sm font-medium">Back to home</Link>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded bg-electric px-5 py-2.5 text-sm font-medium"
+        >
+          Refresh page
+        </button>
+        {/* A full page load, so the newest version of the site is fetched. */}
+        <a href="/" className="rounded border border-white/30 px-5 py-2.5 text-sm font-medium">
+          Back to home
+        </a>
+      </div>
     </div>
   );
 }

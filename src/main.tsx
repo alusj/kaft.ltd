@@ -5,6 +5,9 @@ import "@fontsource-variable/inter-tight";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./index.css";
 import App from "./App";
+import { listenForStaleBuilds } from "./lib/staleBuild";
+
+listenForStaleBuilds();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
