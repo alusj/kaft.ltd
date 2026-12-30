@@ -15,6 +15,7 @@ const NewsPage = lazyPage(() => import("@/pages/NewsPage"));
 const NewsArticlePage = lazyPage(() => import("@/pages/NewsArticlePage"));
 const JoinPage = lazyPage(() => import("@/pages/JoinPage"));
 const AdminPage = lazyPage(() => import("@/pages/AdminPage"));
+const SlidesCheck = lazyPage(() => import("@/pages/SlidesCheck"));
 const DivisionsPage = simple("DivisionsPage");
 const PartnershipsPage = simple("PartnershipsPage");
 const ContactPage = simple("ContactPage");
@@ -83,6 +84,7 @@ const router = createBrowserRouter([
       { path: "careers", element: <Navigate to="/join" replace /> },
       { path: "join", element: page(JoinPage) },
       { path: "admin", element: page(AdminPage) },
+      { path: "slides-check", element: page(SlidesCheck) },
       { path: "contact", element: page(ContactPage) },
       { path: "privacy-policy", element: page(PrivacyPage) },
       { path: "terms", element: page(TermsPage) },
