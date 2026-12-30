@@ -12,6 +12,7 @@ import { getDivisionBySlug } from "@/content/divisions";
 import type { Division, DivisionId } from "@/types/content";
 import {
   DivisionCapabilities,
+  DivisionContact,
   DivisionOverview,
   DivisionProcess,
   RelatedDivisions,
@@ -88,6 +89,7 @@ export default function DivisionPage() {
             <DivisionCapabilities planned division={{ ...plan, accent: entry.accent }} />
           </div>
         )}
+        <DivisionContact slug={entry.slug} title={entry.title} accent={entry.accent} />
         <RelatedDivisions current={entry} />
       </>
     );
@@ -121,6 +123,7 @@ export default function DivisionPage() {
       <DivisionCapabilities division={division} />
       <DivisionProcess division={division} />
       <Module division={division} />
+      <DivisionContact slug={entry.slug} title={entry.title} accent={division.accent} />
       <RelatedDivisions current={division} />
     </>
   );

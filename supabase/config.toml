@@ -2,8 +2,8 @@
 # Link to the hosted project with: supabase link --project-ref <your-project-ref>
 project_id = "kaft-website"
 
-[functions.notify-inquiry]
-# Called by a Database Webhook with a shared secret header, not by signed-in users.
+[functions.form-emails]
+# Called by database triggers. It only emails recent rows it reads itself, once each.
 verify_jwt = false
 
 [functions.admin-create-account]

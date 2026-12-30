@@ -69,7 +69,7 @@ Step-by-step guide: [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md). In short:
 
 1. Create a new Supabase project for KAFT and run the three files in `supabase/migrations/` in order.
 2. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` (and in Vercel), then `npm run check:backend`.
-3. Optional: deploy `supabase/functions/notify-inquiry` and add a database webhook for email alerts.
+3. Recommended: deploy `supabase/functions/form-emails` and run migration 0008 so every form sends a confirmation and a department copy (docs/BACKEND_SETUP.md, step 6).
 4. **Never** put the `service_role` / secret key in any `VITE_*` variable.
 5. To grant dashboard access later, insert the user's id into `public.admins`.
 

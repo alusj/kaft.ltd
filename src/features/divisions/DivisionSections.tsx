@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Mail } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
+import { departmentEmail } from "@/config/departments";
 import { DivisionIcon } from "@/components/brand/DivisionIcon";
 import { InquiryForm, type InquiryFormProps } from "@/components/forms/InquiryForm";
 import { useDirectory } from "@/content/directory";
@@ -190,6 +192,38 @@ export function RelatedDivisions({ current }: { current: { slug: string } }) {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/** "Want to know more?" band at the bottom of every division page, with the department's own email. */
+export function DivisionContact({ slug, title, accent }: { slug: string; title: string; accent: string }) {
+  const { name, email } = departmentEmail(slug);
+  return (
+    <section className="bg-navy-900 py-16 text-white lg:py-20" aria-labelledby="division-contact-title">
+      <div className="container-site grid items-center gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="eyebrow flex items-center gap-3" style={{ color: tint(accent, 55) }}>
+            <span className="h-px w-8 bg-current" aria-hidden="true" />
+            Want to know more?
+          </p>
+          <h2 id="division-contact-title" className="mt-5 text-[1.8rem] font-semibold leading-tight text-white">
+            Contact {name}
+          </h2>
+          <p className="mt-3 max-w-xl leading-relaxed text-white/75">
+            Questions about {title}? Email the team directly and your message goes straight to the people who run it.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
+          <a href={`mailto:${email}`} className={buttonClass({ variant: "gold", size: "lg", className: "max-w-full" })}>
+            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{email}</span>
+          </a>
+          <Link to="/contact" className="text-sm text-white/70 underline-offset-4 hover:text-white hover:underline">
+            Or use our contact form
+          </Link>
+        </div>
       </div>
     </section>
   );

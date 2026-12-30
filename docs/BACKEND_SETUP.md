@@ -84,30 +84,53 @@ In Vercel: **Project → Settings → Environment Variables**, add `VITE_SUPABAS
 `VITE_SUPABASE_ANON_KEY` for Production (and Preview if you use it), then **redeploy**.
 Values starting with `VITE_` are built into the site, so a redeploy is required after any change.
 
-## 6. Email alerts for new inquiries (recommended)
+## 6. Form emails: confirmations and department copies (recommended)
 
-Without this, inquiries are saved but nobody is told. This sends an email to your team for each new one,
-with "Reply" going straight to the person who wrote in.
+Without this, submissions are saved but nobody is told. The `form-emails` function sends two emails for
+every inquiry, join request and newsletter sign-up:
 
-1. Create an account at <https://resend.com>, add and verify the domain you will send from, and create an API key.
-2. Choose a long random string to use as a webhook secret (a password manager can generate one).
-3. Link the project (step 2, option B) if you haven't, then store the secrets and deploy the function:
+- a branded confirmation to the person who sent the form, from the department that handles it
+  (for example `KAFT Partnerships <partnerships@mail.kaftltd.com>`), with Reply-To that department's inbox;
+- a copy of the full submission to the department's inbox on kaftltd.com, with Reply-To the sender.
 
-   ```bash
-   supabase secrets set RESEND_API_KEY=... NOTIFY_TO=info@your-domain NOTIFY_FROM="KAFT Website <website@your-domain>" WEBHOOK_SECRET=...
+| Form | Sent from | Replies and team copy go to |
+| --- | --- | --- |
+| Contact (general) | KAFT Info | info@kaftltd.com |
+| Partnerships page | KAFT Partnerships | partnerships@kaftltd.com |
+| Careers interest | KAFT Careers | careers@kaftltd.com |
+| Join KAFT (community) | KAFT Community | community@kaftltd.com |
+| Academy: register interest | KAFT Academy | academy@kaftltd.com |
+| Computer lab: service request | KAFT Computer Lab Support | support@kaftltd.com |
+| Technologies: project inquiry | KAFT Technologies | technologies@kaftltd.com |
+| Entrepreneurship: business support | KAFT Entrepreneurship | business@kaftltd.com |
+| Real estate: property inquiry | KAFT Real Estate | realestate@kaftltd.com |
+| Construction: project inquiry | KAFT Construction | construction@kaftltd.com |
+| Newsletter sign-up | KAFT News | info@kaftltd.com (no team copy) |
+
+Mail to kaftltd.com is received by Zoho Mail. An inbox that isn't an alias in Zoho yet falls back to
+info@kaftltd.com (set `READY_INBOXES` once you add it, and update `readyInboxes` in
+`src/config/departments.ts` so the division page shows it too).
+
+The confirmation never repeats what the sender typed, so nobody can use the form to send their own words
+to someone else from a KAFT address.
+
+1. In Resend, create an API key with **Sending access** for `mail.kaftltd.com`.
+2. Supabase → **Edge Functions → Deploy a new function → Via editor**, name it `form-emails`, paste
+   `supabase/functions/form-emails/index.ts`, turn off **Verify JWT**, deploy.
+3. Edge Functions → **Secrets**: add `RESEND_API_KEY`. Optional: `READY_INBOXES`, e.g.
+   `info,support,partnerships,careers,academy,community`.
+4. SQL Editor: run `supabase/migrations/0008_form_emails.sql`, then save the function's address:
+
+   ```sql
+   insert into public.form_email_settings (function_url)
+   values ('https://<project-ref>.supabase.co/functions/v1/form-emails')
+   on conflict (id) do update set function_url = excluded.function_url;
    ```
 
-   ```bash
-   supabase functions deploy notify-inquiry
-   ```
+5. Send a test through any form and check both inboxes.
 
-4. In the dashboard: **Database → Webhooks → Create a new hook**
-   - Table: `inquiries`, Events: **Insert**
-   - Type: **Supabase Edge Functions**, Function: `notify-inquiry`
-   - HTTP Headers: add `x-webhook-secret` with the same secret as `WEBHOOK_SECRET`
-5. Submit a test inquiry on the site and check the inbox.
-
-These secrets live only on Supabase's servers. They are never in the website code.
+The API key lives only in Supabase's secrets, never in the website code. Submissions from before step 4 are
+marked as already emailed, so earlier visitors get nothing.
 
 ## 7. Recommended security settings
 

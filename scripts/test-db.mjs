@@ -46,6 +46,14 @@ await db.exec(`
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `);
 
+// pg_net isn't bundled with PGlite: record the calls it would make instead.
+await db.exec(`
+  create schema net;
+  create table net.calls (url text, body jsonb);
+  create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds int) returns bigint
+    language sql as $$ insert into net.calls values (url, body); select 1::bigint $$;
+`);
+
 console.log("Applying migrations");
 const dir = "supabase/migrations";
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
@@ -59,6 +67,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
     process.exit(1);
   }
 }
+
+await db.exec(`insert into public.form_email_settings (function_url) values ('https://example.supabase.co/functions/v1/form-emails')`);
 
 // Mirrors what the website sends: only the provided columns, so defaults (id, status, created_at) apply.
 const insertSql = (row) =>
@@ -141,6 +151,43 @@ await expectOk("editor can add divisions","insert into public.division_directory
 await asRole("anon");
 if((await db.query("select name from public.team_members")).rows.length!==1)bad("team visibility");else ok("only published profiles are public");
 await db.exec("reset role");
+
+console.log("\nForm emails");
+await asRole("anon");
+await expectOk("visitor can still submit when emails are on", insertSql(inquiry("mail@example.com", { emailed_at: "2026-01-01T00:00:00Z" })), Object.values(inquiry("mail@example.com", { emailed_at: "2026-01-01T00:00:00Z" })));
+await expectFail("visitor cannot read the email settings", "select * from public.form_email_settings", [], "permission denied");
+await expectFail("visitor cannot trigger the retry job", "select public.retry_form_emails()", [], "permission denied");
+await expectFail("visitor cannot call the email request directly", "select public.request_form_email('inquiries', gen_random_uuid())", [], "permission denied");
+await db.exec("reset role");
+{
+  const sent = (await db.query("select emailed_at from public.inquiries where email = 'mail@example.com'")).rows[0];
+  sent && sent.emailed_at === null ? ok("emailed_at sent by a visitor is ignored") : bad("emailed_at sent by a visitor is ignored", JSON.stringify(sent));
+  const counts = (await db.query(`select
+      (select count(*) from public.inquiries)::int as inquiries,
+      (select count(*) from net.calls where body->>'table' = 'inquiries')::int as inquiry_calls,
+      (select count(*) from public.join_requests)::int as joins,
+      (select count(*) from net.calls where body->>'table' = 'join_requests')::int as join_calls,
+      (select count(*) from net.calls where body->>'table' = 'newsletter_subscribers')::int as news_calls,
+      (select count(*) from public.newsletter_subscribers)::int as subscribers`)).rows[0];
+  counts.inquiries > 0 && counts.inquiries === counts.inquiry_calls ? ok(`each new inquiry asks for its emails (${counts.inquiry_calls})`) : bad("each new inquiry asks for its emails", JSON.stringify(counts));
+  counts.joins > 0 && counts.joins === counts.join_calls ? ok("each join request asks for its emails") : bad("each join request asks for its emails", JSON.stringify(counts));
+  counts.subscribers === counts.news_calls ? ok("each newsletter sign-up asks for its email") : bad("each newsletter sign-up asks for its email", JSON.stringify(counts));
+  const call = (await db.query("select url, body from net.calls limit 1")).rows[0];
+  call?.url.endsWith("/functions/v1/form-emails") && Object.keys(call.body).sort().join() === "id,table"
+    ? ok("the request carries only the table and the row id")
+    : bad("the request carries only the table and the row id", JSON.stringify(call));
+  await db.exec("delete from net.calls; update public.inquiries set created_at = now() - interval '5 minutes', emailed_at = null; update public.inquiries set emailed_at = now() where email = 'a@example.com'");
+  const retried = (await db.query("select public.retry_form_emails() as n")).rows[0].n;
+  const pending = (await db.query("select count(*)::int as n from public.inquiries where emailed_at is null")).rows[0].n;
+  retried >= pending && pending > 0 ? ok(`retry asks again for rows not yet emailed (${retried})`) : bad("retry asks again for rows not yet emailed", `${retried} vs ${pending}`);
+  await db.exec("delete from net.calls; update public.inquiries set created_at = now() - interval '3 days'");
+  const old = (await db.query("select public.retry_form_emails() as n")).rows[0].n;
+  old === 0 ? ok("retry leaves rows older than a day alone") : bad("retry leaves rows older than a day alone", String(old));
+  await db.exec("delete from public.form_email_settings");
+  await asRole("anon");
+  await expectOk("submissions still work with no function address set", insertSql(inquiry("nourl@example.com")), Object.values(inquiry("nourl@example.com")));
+  await db.exec("reset role");
+}
 
 console.log(failed ? `\n${failed} check(s) failed.` : "\nAll database checks passed.");
 process.exit(failed ? 1 : 0);
