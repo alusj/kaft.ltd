@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { buttonClass } from "@/components/ui/Button";
 import { useDirectory, useDirectoryLoading } from "@/content/directory";
 import { getPlan } from "@/content/divisionPlans";
+import { divisionSlides } from "@/content/slides";
+import { ImageSlides } from "@/components/media/ImageSlides";
 import { getDivisionBySlug } from "@/content/divisions";
 import type { Division, DivisionId } from "@/types/content";
 import {
@@ -45,6 +47,10 @@ export default function DivisionPage() {
   if (!entry) return <Navigate to="/divisions" replace />;
   const planned = entry.status !== "Active";
   const plan = getPlan(entry.slug, division);
+  const slides = divisionSlides[entry.slug];
+  const photos = slides?.length ? (
+    <ImageSlides slides={slides} label={`What ${entry.name} focuses on`} accent={entry.accent} tone="dark" className="mt-12" />
+  ) : null;
   if (!division || planned)
     return (
       <>
@@ -71,6 +77,7 @@ export default function DivisionPage() {
               {planned ? "Join KAFT" : "Contact KAFT"}
             </Link>
           </div>
+          {photos}
         </PageHeader>
         {plan && (
           <div id="plans" className="scroll-mt-20">
@@ -108,6 +115,7 @@ export default function DivisionPage() {
             Contact KAFT
           </Link>
         </div>
+        {photos}
       </PageHeader>
       <DivisionOverview division={division} />
       <DivisionCapabilities division={division} />

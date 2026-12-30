@@ -204,3 +204,11 @@
   .hover-lift:hover { transform: none; }
   .spotlight::before { display: none; }
 }
+
+/* Photo slides: hide the scrollbar of the swipe track */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
