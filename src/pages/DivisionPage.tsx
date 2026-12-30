@@ -89,7 +89,7 @@ export default function DivisionPage() {
             <DivisionCapabilities planned division={{ ...plan, accent: entry.accent }} />
           </div>
         )}
-        <DivisionContact slug={entry.slug} title={entry.title} accent={entry.accent} />
+        <DivisionContact slug={entry.slug} accent={entry.accent} />
         <RelatedDivisions current={entry} />
       </>
     );
@@ -123,7 +123,7 @@ export default function DivisionPage() {
       <DivisionCapabilities division={division} />
       <DivisionProcess division={division} />
       <Module division={division} />
-      <DivisionContact slug={entry.slug} title={entry.title} accent={division.accent} />
+      <DivisionContact slug={entry.slug} accent={division.accent} />
       <RelatedDivisions current={division} />
     </>
   );

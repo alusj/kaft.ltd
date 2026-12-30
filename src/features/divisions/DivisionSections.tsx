@@ -198,7 +198,7 @@ export function RelatedDivisions({ current }: { current: { slug: string } }) {
 }
 
 /** "Want to know more?" band at the bottom of every division page, with the department's own email. */
-export function DivisionContact({ slug, title, accent }: { slug: string; title: string; accent: string }) {
+export function DivisionContact({ slug, accent }: { slug: string; accent: string }) {
   const { name, email } = departmentEmail(slug);
   return (
     <section className="bg-navy-900 py-16 text-white lg:py-20" aria-labelledby="division-contact-title">
@@ -212,7 +212,7 @@ export function DivisionContact({ slug, title, accent }: { slug: string; title: 
             Contact {name}
           </h2>
           <p className="mt-3 max-w-xl leading-relaxed text-white/75">
-            Questions about {title}? Email the team directly and your message goes straight to the people who run it.
+            Have a question, or want to work with us? Email the team directly and your message goes straight to the people who run it.
           </p>
         </div>
         <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
