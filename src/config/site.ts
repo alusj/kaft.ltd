@@ -34,7 +34,7 @@ export const site = {
     founder: "Alusine Sulaiman Kamara",
   },
   contact: {
-    email: clean(env.VITE_CONTACT_EMAIL) ?? "kaft.slltd@gmail.com",
+    email: clean(env.VITE_CONTACT_EMAIL) ?? "info@kaftltd.com",
     phone: clean(env.VITE_CONTACT_PHONE) ?? "+232 79 722036",
     whatsapp: (clean(env.VITE_WHATSAPP_NUMBER) ?? "23279722036").replace(/\D/g, "") || null,
     address: clean(env.VITE_OFFICE_ADDRESS) ?? "26A Grassfield, Lumley, Freetown, Sierra Leone",
